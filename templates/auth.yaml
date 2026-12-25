@@ -1,0 +1,37 @@
+x-kc: &kc
+  image: quay.io/keycloak/keycloak:26.3.3
+  command: ["start","--import-realm"]
+  environment:
+    KC_DB: postgres
+    KC_DB_URL: jdbc:postgresql://db:5432/identity_db
+    KC_DB_USERNAME: identity_app
+    KC_DB_PASSWORD: @@IDENTITY@@
+    KC_HTTP_ENABLED: "true"
+    KC_HOSTNAME: http://localhost:8082
+    KC_CACHE: ispn
+    KC_CACHE_STACK: jdbc-ping
+    KC_HEALTH_ENABLED: "true"
+  volumes:
+    - ./realm.json:/opt/keycloak/data/import/rooms-realm.json:ro
+  healthcheck:
+    test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/9000 && printf \"GET /health/ready HTTP/1.0\\r\\n\\r\\n\" >&3 && grep -q 200 <&3'"]
+    interval: 5s
+    timeout: 4s
+    retries: 60
+services:
+  kc1:
+    <<: *kc
+    depends_on:
+      db: {condition: service_healthy}
+  kc2:
+    <<: *kc
+    depends_on:
+      kc1: {condition: service_healthy}
+  web:
+    ports: ["127.0.0.1:8082:80"]
+    volumes:
+      - ./identity.conf:/etc/nginx/conf.d/identity.conf:ro
+    depends_on:
+      kc2: {condition: service_healthy}
+  bff:
+    environment: {MODE: auth}

@@ -1,0 +1,23 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: @@DB@@
+      POSTGRES_DB: rooms
+    volumes:
+      - primary:/var/lib/postgresql/data
+      - ./init.sh:/docker-entrypoint-initdb.d/init.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+  bff:
+    build: {context: ., target: backend}
+    depends_on:
+      db: {condition: service_healthy}
+  web:
+    build: {context: ., target: frontend}
+    depends_on: [bff]
+volumes:
+  primary:

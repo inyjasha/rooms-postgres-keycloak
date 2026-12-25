@@ -1,0 +1,67 @@
+{
+  "realm": "rooms",
+  "enabled": true,
+  "roles": {
+    "realm": [
+      {
+        "name": "dispatcher"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "rooms-web",
+      "secret": "@@CLIENT@@",
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "http://localhost:8082/api/callback"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:8082/"
+      }
+    }
+  ],
+  "users": [
+    {
+      "username": "student",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "student@example.org",
+      "firstName": "student",
+      "lastName": "Demo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "@@PASSWORD@@",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-rooms"
+      ]
+    },
+    {
+      "username": "manager",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "manager@example.org",
+      "firstName": "manager",
+      "lastName": "Demo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "@@PASSWORD@@",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "dispatcher",
+        "default-roles-rooms"
+      ]
+    }
+  ]
+}
